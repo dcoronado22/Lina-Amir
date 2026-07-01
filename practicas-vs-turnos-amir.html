@@ -1,0 +1,391 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Prácticas AMIR vs. Turnos</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,700;12..96,800&family=IBM+Plex+Mono:wght@400;500;600&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --ink:#14233B; --ink-2:#2A3B57; --paper:#F4F6F8; --card:#FFFFFF;
+  --line:#E3E7EC; --line-2:#EEF1F4; --muted:#647088; --muted-2:#8A93A6;
+  --lime:#A8C400; --lime-deep:#7E9700;
+  --rest:#D6256E; --rest-bg:#FCE7F0;
+  --off:#0E9AB0;  --off-bg:#E0F4F8;
+  --nico:#1E63E0; --nico-bg:#E4ECFC;
+  --work-bg:#F1F3F6;
+  --prac:#4F46E5;
+  --clash:#DC2B30; --clash-bg:#FBE9E9;
+  --ok:#0E9F6E;    --ok-bg:#E4F6EE;
+  --fest:#C9870A;  --fest-bg:#FAF0DA;
+  --shadow:0 1px 2px rgba(20,35,59,.05), 0 8px 24px -16px rgba(20,35,59,.22);
+}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--paper);color:var(--ink);font-family:'Inter',system-ui,-apple-system,Segoe UI,Roboto,sans-serif;font-size:15px;line-height:1.55;-webkit-font-smoothing:antialiased}
+.mono{font-family:'IBM Plex Mono',ui-monospace,Menlo,monospace}
+h1,h2{font-family:'Bricolage Grotesque','Inter',sans-serif;letter-spacing:-.02em;line-height:1.07;margin:0}
+.bar{position:sticky;top:0;z-index:20;background:rgba(244,246,248,.86);backdrop-filter:saturate(140%) blur(10px);-webkit-backdrop-filter:saturate(140%) blur(10px);border-bottom:1px solid var(--line)}
+.bar-in{max-width:1000px;margin:0 auto;padding:11px 22px;display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.brand{display:flex;align-items:center;gap:9px;font-weight:700}
+.brand .tick{width:22px;height:22px;border-radius:6px;background:var(--lime);box-shadow:inset 0 0 0 3px rgba(255,255,255,.55)}
+.brand small{font-weight:600;color:var(--muted)}
+.who{margin-left:auto;font-size:12.5px;color:var(--muted);text-align:right}
+.who b{color:var(--ink-2)}
+.wrap{max-width:1000px;margin:0 auto;padding:0 22px 72px}
+section{padding-top:42px}
+.eyebrow{font-family:'IBM Plex Mono',monospace;font-size:11.5px;letter-spacing:.18em;text-transform:uppercase;color:var(--lime-deep);font-weight:600;display:flex;align-items:center;gap:9px;margin-bottom:12px}
+.eyebrow::before{content:"";width:18px;height:2px;background:var(--lime)}
+.lead{color:var(--muted);max-width:64ch}
+h2.title{font-size:clamp(21px,3.2vw,28px);font-weight:700;margin-bottom:8px}
+.hero{padding-top:34px}
+.hero h1{font-size:clamp(28px,5vw,46px);font-weight:800}
+.hero h1 em{font-style:normal;color:var(--clash)}
+.hero .sub{margin-top:14px;font-size:16px;color:var(--ink-2);max-width:64ch}
+.hero .sub b{color:var(--ink)}
+.callout{margin-top:18px;background:#FFF8E8;border:1px solid #F0DDB0;border-radius:12px;padding:12px 15px;font-size:13.5px;color:#6B4E12;display:flex;gap:10px}
+.callout b{color:#4d3a0c}
+.chips{display:grid;grid-template-columns:repeat(4,1fr);gap:11px;margin-top:22px}
+.chip{background:var(--card);border:1px solid var(--line);border-radius:13px;padding:13px 13px 11px;box-shadow:var(--shadow)}
+.chip .pno{font-family:'IBM Plex Mono',monospace;font-size:10.5px;letter-spacing:.12em;color:var(--muted-2);text-transform:uppercase}
+.chip .pdate{font-family:'Bricolage Grotesque',sans-serif;font-weight:700;font-size:16px;margin:2px 0 9px}
+.chip .vr{display:flex;align-items:center;gap:7px;font-size:12px;padding:2px 0}
+.chip .vr .lab{width:26px;color:var(--muted);font-weight:500}
+.tagm{font-size:11px;font-weight:600;padding:2px 8px;border-radius:999px}
+.t-ok{background:var(--ok-bg);color:var(--ok)} .t-cl{background:var(--clash-bg);color:var(--clash)}
+.controls{display:flex;gap:12px 18px;align-items:center;flex-wrap:wrap;margin-bottom:16px}
+.seg{display:inline-flex;background:var(--card);border:1px solid var(--line);border-radius:999px;padding:4px;box-shadow:var(--shadow)}
+.seg button{border:0;background:transparent;font:inherit;font-weight:600;font-size:13.5px;color:var(--muted);padding:8px 16px;border-radius:999px;cursor:pointer;transition:.18s;white-space:nowrap}
+.seg button[aria-pressed="true"]{background:var(--ink);color:#fff}
+.switch{display:inline-flex;align-items:center;gap:9px;font-size:13px;font-weight:500;color:var(--ink-2);cursor:pointer;user-select:none;max-width:330px}
+.switch input{position:absolute;opacity:0;width:0;height:0}
+.track{width:38px;height:22px;border-radius:999px;background:#CBD2DC;position:relative;transition:.18s;flex:0 0 auto}
+.track::after{content:"";position:absolute;top:2px;left:2px;width:18px;height:18px;border-radius:99px;background:#fff;transition:.18s;box-shadow:0 1px 2px rgba(0,0,0,.2)}
+.switch input:checked + .track{background:var(--ok)}
+.switch input:checked + .track::after{transform:translateX(16px)}
+.switch.dim{opacity:.38;pointer-events:none}
+.cals{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.cal{background:var(--card);border:1px solid var(--line);border-radius:16px;box-shadow:var(--shadow);padding:14px 14px 12px}
+.cal h3{font-family:'Bricolage Grotesque',sans-serif;font-size:16px;font-weight:700;letter-spacing:-.01em;display:flex;align-items:baseline;gap:8px;margin:0}
+.cal h3 span{font-family:'IBM Plex Mono',monospace;font-size:11px;font-weight:500;color:var(--muted-2)}
+.grid{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;margin-top:10px}
+.dow{font-family:'IBM Plex Mono',monospace;font-size:10px;text-align:center;color:var(--muted-2);padding-bottom:2px;font-weight:500}
+.cell{border-radius:9px;min-height:48px;padding:5px 5px 4px;position:relative;border:1px solid transparent;display:flex;flex-direction:column;gap:2px;cursor:default}
+.cell.has{cursor:pointer}
+.cell .num{font-family:'IBM Plex Mono',monospace;font-size:11.5px;font-weight:500;color:var(--ink-2)}
+.cell.empty{background:transparent;border:0}
+.cell.rest{background:var(--rest-bg)} .cell.rest .num{color:var(--rest)}
+.cell.off{background:var(--off-bg)} .cell.off .num{color:var(--off)}
+.cell.nico{background:var(--nico-bg)} .cell.nico .num{color:var(--nico)}
+.cell.work{background:var(--work-bg)}
+.cell.puente{background:var(--rest-bg);outline:1.5px dashed #F2A6C6;outline-offset:-3px} .cell.puente .num{color:var(--rest)}
+.cell.nicopuente{background:var(--nico-bg);outline:1.5px dashed #A9C2F4;outline-offset:-3px} .cell.nicopuente .num{color:var(--nico)}
+.cell.clash{outline:2px solid var(--clash);outline-offset:-2px}
+.cell.resolved{outline:2px solid var(--ok);outline-offset:-2px}
+.tag{font-size:9.5px;font-weight:700;padding:1px 5px;border-radius:5px;align-self:flex-start;line-height:1.5}
+.tag.prac{background:var(--prac);color:#fff}
+.tag.prac.cl{background:#fff;color:var(--clash);box-shadow:inset 0 0 0 1.5px var(--clash)}
+.tag.prac.rv{background:#fff;color:var(--ok);box-shadow:inset 0 0 0 1.5px var(--ok)}
+.tag.virt{background:#EDEBFD;color:var(--prac)}
+.cell .fdot{position:absolute;top:6px;right:6px;width:7px;height:7px;border-radius:99px;background:var(--fest);box-shadow:0 0 0 2px #fff}
+.cell .mk{position:absolute;bottom:4px;right:6px;font-size:11px;line-height:1}
+.legend{display:flex;flex-wrap:wrap;gap:8px 16px;margin-top:16px;font-size:12.5px;color:var(--ink-2)}
+.legend span{display:inline-flex;align-items:center;gap:7px}
+.sw{width:13px;height:13px;border-radius:4px;flex:0 0 auto}
+.tip{position:fixed;z-index:60;max-width:236px;background:#0F1B2E;color:#EAEEF5;border:1px solid #25344E;border-radius:11px;padding:11px 13px;font-size:12.5px;line-height:1.5;box-shadow:0 12px 30px -8px rgba(0,0,0,.4);opacity:0;transform:translateY(4px);transition:opacity .13s,transform .13s;pointer-events:none}
+.tip.on{opacity:1;transform:none}
+.tip .th{font-family:'Bricolage Grotesque',sans-serif;font-weight:700;font-size:14px;margin-bottom:3px}
+.tip .ts{color:#9FB0C7;font-size:11.5px}
+.tip .tv{margin-top:7px;font-weight:600}
+.tip .tv.cl{color:#FF8A8E} .tip .tv.ok{color:#7FE3B6}
+.tbl{width:100%;border-collapse:collapse;font-size:13.5px}
+.tcard{background:var(--card);border:1px solid var(--line);border-radius:14px;box-shadow:var(--shadow);overflow:hidden;margin-top:18px}
+.tbl th,.tbl td{text-align:left;padding:11px 14px;border-bottom:1px solid var(--line-2)}
+.tbl th{font-family:'IBM Plex Mono',monospace;font-size:10.5px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted-2);font-weight:600}
+.tbl tr:last-child td{border-bottom:0}
+.tbl .d{font-weight:600}
+.tbl .s{color:var(--muted);font-size:12px}
+.badge{display:inline-flex;align-items:center;gap:6px;font-size:11.5px;font-weight:600;padding:3px 9px;border-radius:999px;white-space:nowrap}
+.b-cl{background:var(--clash-bg);color:var(--clash)} .b-ok{background:var(--ok-bg);color:var(--ok)}
+.scn-note{font-size:13px;color:var(--ink-2);margin-top:13px;padding:12px 15px;background:var(--line-2);border-radius:11px}
+.scn-note b{color:var(--ink)}
+.opts{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.opt{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:18px;box-shadow:var(--shadow);position:relative}
+.opt.best{border-color:#C9DC7A;box-shadow:0 0 0 1px #C9DC7A,var(--shadow)}
+.opt .rec{position:absolute;top:-10px;left:16px;background:var(--lime);color:#283500;font-size:10.5px;font-weight:700;letter-spacing:.05em;text-transform:uppercase;padding:3px 9px;border-radius:999px}
+.opt h3{font-family:'Bricolage Grotesque',sans-serif;font-size:16px;font-weight:700;margin:2px 0 3px}
+.opt .tl{font-size:12.5px;color:var(--muted);margin-bottom:11px}
+.opt ul{margin:0;padding:0;list-style:none;font-size:13px}
+.opt li{display:flex;gap:9px;padding:5px 0;border-top:1px solid var(--line-2)}
+.opt li:first-child{border-top:0}
+.opt li .ic{flex:0 0 auto;font-weight:700;width:13px;text-align:center}
+.pro{color:var(--rest)} .con{color:var(--clash)} .neu{color:var(--muted-2)}
+.msg .box{background:#0F1B2E;color:#E7ECF3;border-radius:13px;padding:17px;font-size:13.5px;line-height:1.65;white-space:pre-wrap;border:1px solid #1E2D45}
+.btn{margin-top:12px;display:inline-flex;align-items:center;gap:8px;background:var(--lime);color:#283500;border:0;font:inherit;font-weight:700;font-size:14px;padding:11px 18px;border-radius:11px;cursor:pointer;transition:.15s}
+.btn:active{transform:translateY(1px)}
+.btn.done{background:var(--ok);color:#fff}
+.foot{margin-top:42px;padding-top:20px;border-top:1px solid var(--line);font-size:12px;color:var(--muted-2);display:flex;justify-content:space-between;flex-wrap:wrap;gap:8px}
+@media (max-width:840px){.chips{grid-template-columns:1fr 1fr}.cals{grid-template-columns:1fr}.opts{grid-template-columns:1fr}}
+@media (max-width:460px){.wrap{padding:0 14px 64px}.bar-in{padding:10px 14px}.who{display:none}.cell{min-height:44px}}
+</style>
+</head>
+<body>
+
+<div class="bar"><div class="bar-in">
+  <div class="brand"><span class="tick"></span>AMIR <small>· Prácticas vs. Turnos</small></div>
+  <div class="who"><b>Lina Fernanda Higuera</b> · Grupo 2 · Bogotá</div>
+</div></div>
+
+<div class="wrap">
+
+  <section class="hero">
+    <div class="eyebrow">Diagnóstico</div>
+    <h1>Hay que cubrir <em>4 viernes</em> y <em>3 sábados</em>.</h1>
+    <p class="sub">Tus 4 prácticas son viernes + sábado. Como tu día libre entre semana ya no es viernes, trabajas todos los viernes de práctica; y con la sede a <b>+1 h</b>, no alcanzas saliendo a la 1. El único día libre de entrada es el <b>sábado 21 nov</b>. En rosado tus descansos, en <b style="color:#1E63E0">azul los de Nicolás</b>.</p>
+    <div class="callout">📌 <div>Tu día libre cambia por mes: <b>jul–ago lunes · sep–oct martes · nov–dic miércoles</b>. Por eso ninguno cae en viernes y los 4 viernes de práctica chocan.</div></div>
+    <div class="chips" id="chips"></div>
+  </section>
+
+  <section>
+    <div class="eyebrow">Calendario · ago – nov 2026</div>
+    <h2 class="title">Toca un día para ver el detalle</h2>
+    <p class="lead" style="margin-bottom:18px">Rosado = tu descanso · azul = descanso de Nicolás. Prueba los escenarios y switches para comparar.</p>
+    <div class="controls">
+      <div class="seg" role="group" aria-label="Escenario">
+        <button id="btnA" aria-pressed="true">Actual</button>
+        <button id="btnB" aria-pressed="false">Intercambiar findes</button>
+      </div>
+      <label class="switch" id="optWrap"><input type="checkbox" id="opt1"><span class="track"></span><span>Opción 1: cobertura puntual</span></label>
+      <label class="switch dim" id="novWrap"><input type="checkbox" id="novsw"><span class="track"></span><span>Cambio justo de nov: cédele el puente (14–16) a Nicolás y quédate libre el 21</span></label>
+    </div>
+    <div class="cals" id="cals"></div>
+    <div class="legend">
+      <span><i class="sw" style="background:var(--rest-bg);border:1px solid #F4B8D2"></i>Tu descanso</span>
+      <span><i class="sw" style="background:var(--nico-bg);border:1px solid #B7CCF6"></i>Descanso de Nicolás</span>
+      <span><i class="sw" style="background:var(--off-bg);border:1px solid #BEE7EF"></i>Tu día libre</span>
+      <span><i class="sw" style="background:var(--work-bg);border:1px solid var(--line)"></i>Turno</span>
+      <span><i class="sw" style="background:var(--prac)"></i>Práctica</span>
+      <span><i class="sw" style="background:#fff;box-shadow:inset 0 0 0 2px var(--clash)"></i>Choque</span>
+      <span><i class="sw" style="background:#fff;box-shadow:inset 0 0 0 2px var(--ok)"></i>Resuelto</span>
+      <span>★ puente festivo</span>
+    </div>
+    <div class="tcard"><table class="tbl" id="tbl"></table></div>
+    <div class="scn-note" id="scnNote"></div>
+  </section>
+
+  <section>
+    <div class="eyebrow">Qué proponer</div>
+    <h2 class="title">Caminos posibles</h2>
+    <div class="opts">
+      <div class="opt best">
+        <span class="rec">Limpia</span>
+        <h3>Cobertura puntual (sin mover findes)</h3>
+        <p class="tl">Conservas tu ritmo y tus puentes (17 ago, 12 oct).</p>
+        <ul>
+          <li><span class="ic neu">›</span>Nicolás te cubre los 3 sábados (22 ago, 19 sep, 3 oct).</li>
+          <li><span class="ic neu">›</span>Viernes de tarde: sales ~11:00. Vie 2 oct: mañana libre.</li>
+          <li><span class="ic pro">✓</span>Repones con tardes en tus semanas de día libre.</li>
+        </ul>
+      </div>
+      <div class="opt">
+        <h3>Intercambiar findes + cambio justo de nov</h3>
+        <p class="tl">El switch del calendario. Le cedes el puente de nov a Nicolás.</p>
+        <ul>
+          <li><span class="ic pro">✓</span>Los 4 sábados quedan libres automáticamente (incl. 21 nov).</li>
+          <li><span class="ic pro">✓</span>Justo: Nicolás se queda el puente 14–16 nov.</li>
+          <li><span class="ic neu">›</span>Cambia toda la rota del semestre. Los 4 viernes igual hay que cubrirlos.</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <section class="msg">
+    <div class="eyebrow">Para Nicolás</div>
+    <h2 class="title">Mensaje listo</h2>
+    <p class="lead" style="margin-bottom:16px">Basado en la cobertura puntual. Ajusta los días de reposición.</p>
+    <div class="box" id="msgBox"></div>
+    <button class="btn" id="copyBtn">Copiar mensaje</button>
+  </section>
+
+  <div class="foot">
+    <span>Asume sede a +1 h de viaje y prácticas fijas. Descansos de Nicolás = los findes que tú trabajas (turnos alternados). Datos del PDF AMIR · Grupo 2 Bogotá.</span>
+    <span class="mono">Clínica del Country · Cons. 401</span>
+  </div>
+</div>
+
+<div class="tip" id="tip"></div>
+
+<script>
+var DAY_MS=86400000;
+function d(y,m,day){return new Date(Date.UTC(y,m-1,day));}
+var ANCHOR=d(2026,6,20);
+function diff(dt){return Math.round((dt-ANCHOR)/DAY_MS);}
+function iso(dt){return dt.toISOString().slice(0,10);}
+var MES=['ene','feb','mar','abr','may','jun','jul','ago','sep','oct','nov','dic'];
+var DOW=['dom','lun','mar','mié','jue','vie','sáb'];
+var FEST={'2026-08-07':'Batalla de Boyacá','2026-08-17':'Asunción de la Virgen','2026-10-12':'Día de la Raza','2026-11-02':'Todos los Santos','2026-11-16':'Independencia de Cartagena','2026-07-20':'Independencia','2026-06-29':'San Pedro','2026-07-13':'Chiquinquirá'};
+var OFFWD={6:5,7:1,8:1,9:2,10:2,11:3,12:3};
+var PRACT={
+ '2026-08-21':{slot:'PM',p:'P1',ses:'1–2'},'2026-08-22':{slot:'AM',p:'P1',ses:'1–2'},
+ '2026-09-18':{slot:'PM',p:'P2',ses:'3–4'},'2026-09-19':{slot:'AM',p:'P2',ses:'3–4'},
+ '2026-10-02':{slot:'AM',p:'P3',ses:'5–6'},'2026-10-03':{slot:'PM',p:'P3',ses:'5–6'},
+ '2026-11-20':{slot:'PM',p:'P4',ses:'7–8'},'2026-11-21':{slot:'AM',p:'P4',ses:'7–8'}
+};
+var VIRT={'2026-08-03':'Anatomía 6 pm','2026-11-23':'Marca personal 6 pm'};
+// Override para "cambio justo de nov" (solo en escenario B + switch)
+var OVR={
+ '2026-11-14':{us:'worksat',own:'nico'},'2026-11-15':{us:'worksun',own:'nico'},'2026-11-16':{us:'work',own:'nico'},
+ '2026-11-18':{us:'work'},'2026-11-21':{us:'rest',own:'user'},'2026-11-22':{us:'rest',own:'user'},'2026-11-25':{us:'off'}
+};
+var TRAVEL=75;
+var SC='A',OPT1=false,NOV=false;
+function novOn(){return SC==='B'&&NOV;}
+
+function isRest(dt,sc){var sh=sc==='B'?7:0,w=dt.getUTCDay(),s;if(w===6)s=diff(dt);else if(w===0)s=diff(dt)-1;else return false;return(((s-sh)%14)+140)%14===0;}
+function isOffDay(dt,sc){var w=dt.getUTCDay();if(w<1||w>5)return false;var back=(w+1)%7,rs=new Date(dt-back*DAY_MS);if(!isRest(rs,sc))return false;return w===OFFWD[dt.getUTCMonth()+1];}
+function isPuente(dt,sc){if(dt.getUTCDay()!==1)return false;var sat=new Date(dt-2*DAY_MS);return isRest(sat,sc)&&!!FEST[iso(dt)];}
+
+function userState(dt){
+  var k=iso(dt);
+  if(novOn()&&OVR[k])return OVR[k].us;
+  if(isRest(dt,SC))return'rest';
+  if(isPuente(dt,SC))return'puente';
+  if(isOffDay(dt,SC))return'off';
+  var w=dt.getUTCDay();if(w===6)return'worksat';if(w===0)return'worksun';return'work';
+}
+function owner(dt){
+  var k=iso(dt),w=dt.getUTCDay();
+  if(novOn()&&OVR[k]&&OVR[k].own)return OVR[k].own;
+  if(w===6||w===0)return isRest(dt,SC)?'user':'nico';
+  if(w===1&&FEST[k]){var sat=new Date(dt-2*DAY_MS);return isRest(sat,SC)?'user':'nico';}
+  return null;
+}
+function cellClass(dt){
+  var own=owner(dt),us=userState(dt),k=iso(dt),mon=dt.getUTCDay()===1;
+  if(own==='user')return (mon&&FEST[k])?'puente':'rest';
+  if(own==='nico')return (mon&&FEST[k])?'nicopuente':'nico';
+  if(us==='off')return'off';
+  return'work';
+}
+function ww(st){if(st==='rest'||st==='off'||st==='puente')return null;if(st==='worksat')return[480,1080];return[420,780];}
+function pw(slot){return slot==='AM'?[390,750]:[750,1110];}
+function ov(a,b,c,e){return Math.max(0,Math.min(b,e)-Math.max(a,c));}
+function classify(dt,slot){var st=userState(dt),W=ww(st);if(!W)return{k:'ok',st:st};var p=pw(slot);return ov(p[0]-TRAVEL,p[1],W[0],W[1])===0?{k:'ok',st:st}:{k:'cl',st:st};}
+function pracLabel(slot){return slot==='AM'?'6:30–12:30':'12:30–18:30';}
+function verdict(dt,slot){
+  var c=classify(dt,slot);
+  if(c.k==='ok')return{cls:'ok',txt:'Libre',short:'Libre'};
+  if(c.st==='worksat')return{cls:'cl',txt:'Turno completo — pide que te cubran',short:'Turno completo'};
+  if(slot==='AM')return{cls:'cl',txt:'Mañana completa — necesitas el turno libre',short:'Mañana completa'};
+  return{cls:'cl',txt:'Sales ~11:00 (sede a +1 h) — cubre la última parte',short:'Salir ~11:00'};
+}
+function tipStatus(dt){
+  var own=owner(dt),us=userState(dt),k=iso(dt);
+  if(us==='rest')return'Tu descanso (finde)';
+  if(us==='puente')return'Tu puente · '+FEST[k];
+  if(us==='off')return'Tu día libre';
+  if(own==='nico'){if(dt.getUTCDay()===1&&FEST[k])return'Puente de Nicolás · '+FEST[k]+' (tú trabajas)';return'Descanso de Nicolás · tú en turno '+(us==='worksat'?'8:00–18:00':'7:00–13:00');}
+  return'Turno '+(us==='worksat'?'8:00–18:00':'7:00–13:00');
+}
+function resolved(key){return SC==='A'&&OPT1&&!!PRACT[key]&&classify(strDate(key),PRACT[key].slot).k==='cl';}
+function strDate(key){var a=key.split('-').map(Number);return d(a[0],a[1],a[2]);}
+
+function renderChips(){
+  var groups=[{p:'1',d:'21–22 ago',vk:'2026-08-21',sk:'2026-08-22'},{p:'2',d:'18–19 sep',vk:'2026-09-18',sk:'2026-09-19'},{p:'3',d:'2–3 oct',vk:'2026-10-02',sk:'2026-10-03'},{p:'4',d:'20–21 nov',vk:'2026-11-20',sk:'2026-11-21'}];
+  document.getElementById('chips').innerHTML=groups.map(function(g){
+    function row(lab,key){
+      if(resolved(key))return '<div class="vr"><span class="lab">'+lab+'</span><span class="tagm t-ok">resuelto</span></div>';
+      var v=verdict(strDate(key),PRACT[key].slot);
+      return '<div class="vr"><span class="lab">'+lab+'</span><span class="tagm '+(v.cls==='ok'?'t-ok':'t-cl')+'">'+(v.cls==='ok'?'libre':'choque')+'</span></div>';
+    }
+    return '<div class="chip"><div class="pno">Práctica '+g.p+'</div><div class="pdate">'+g.d+'</div>'+row('Vie',g.vk)+row('Sáb',g.sk)+'</div>';
+  }).join('');
+}
+
+var MONTHS=[{y:2026,m:8,n:'Agosto'},{y:2026,m:9,n:'Septiembre'},{y:2026,m:10,n:'Octubre'},{y:2026,m:11,n:'Noviembre'}];
+var TIPDATA={};
+function renderCals(){
+  TIPDATA={};
+  document.getElementById('cals').innerHTML=MONTHS.map(function(M){
+    var first=d(M.y,M.m,1),days=new Date(Date.UTC(M.y,M.m,0)).getUTCDate(),offset=(first.getUTCDay()+6)%7,cells='';
+    for(var i=0;i<offset;i++)cells+='<div class="cell empty"></div>';
+    for(var day=1;day<=days;day++){
+      var dt=d(M.y,M.m,day),key=iso(dt);
+      var cls='cell '+cellClass(dt),inner='<span class="num">'+day+'</span>',mk='',fdot='',has=false;
+      var tH=DOW[dt.getUTCDay()]+' '+day+' '+MES[M.m-1],tS=tipStatus(dt),tV='',vok=false;
+      if(FEST[key]){fdot='<span class="fdot"></span>';has=true;if(cellClass(dt)==='puente')mk='<span class="mk" style="color:var(--rest)">★</span>';else if(cellClass(dt)==='nicopuente')mk='<span class="mk" style="color:var(--nico)">★</span>';}
+      if(PRACT[key]){
+        has=true;var pr=PRACT[key],res=resolved(key),v=verdict(dt,pr.slot),tcls='prac',emoji='';
+        if(res){tcls='prac rv';cls+=' resolved';emoji='<span class="mk" style="color:var(--ok)">✓</span>';tV='✓ '+(pr.slot==='AM'&&userState(dt)!=='worksat'?'Mañana cubierta':userState(dt)==='worksat'?'Te cubre Nicolás':'Sales temprano');vok=true;}
+        else if(v.cls==='cl'){tcls='prac cl';cls+=' clash';emoji='<span class="mk" style="color:var(--clash)">⚠</span>';tV='⚠ '+v.txt;}
+        else{tV='✓ Libre';vok=true;}
+        inner+='<span class="tag '+tcls+'">'+pr.p+' '+pr.slot+'</span>';if(emoji)mk=emoji;
+        tS='Práctica '+pr.p+' · '+pracLabel(pr.slot)+'\n'+tipStatus(dt);
+      } else if(VIRT[key]){has=true;inner+='<span class="tag virt">Virtual</span>';tS='Clase virtual · '+VIRT[key];tV='Después del turno · libre';vok=true;}
+      if(has)cls+=' has';
+      TIPDATA[key]={h:tH,s:tS,v:tV,vok:vok};
+      cells+='<div class="'+cls+'"'+(has?' data-k="'+key+'"':'')+'>'+inner+fdot+mk+'</div>';
+    }
+    return '<div class="cal"><h3>'+M.n+' <span>2026</span></h3><div class="grid"><div class="dow">L</div><div class="dow">M</div><div class="dow">M</div><div class="dow">J</div><div class="dow">V</div><div class="dow">S</div><div class="dow">D</div>'+cells+'</div></div>';
+  }).join('');
+}
+
+function renderTable(){
+  var keys=Object.keys(PRACT),html='<tr><th>Día</th><th>Práctica</th><th>Tu turno</th><th style="text-align:right">Qué hacer</th></tr>';
+  html+=keys.map(function(key){
+    var dt=strDate(key),pr=PRACT[key],res=resolved(key),v=verdict(dt,pr.slot),c=classify(dt,pr.slot),badge;
+    if(res)badge='<span class="badge b-ok"><span></span>Resuelto</span>';
+    else if(v.cls==='ok')badge='<span class="badge b-ok"><span></span>Libre</span>';
+    else badge='<span class="badge b-cl"><span></span>'+v.short+'</span>';
+    var turno=c.st==='rest'?'Descanso':c.st==='worksat'?'8:00–18:00 (finde de Nicolás)':'7:00–13:00';
+    return '<tr><td class="d">'+DOW[dt.getUTCDay()]+' '+dt.getUTCDate()+' '+MES[dt.getUTCMonth()]+'</td>'
+      +'<td><span class="d">'+pr.p+'</span> <span class="s">'+pracLabel(pr.slot)+'</span></td>'
+      +'<td class="s">'+turno+'</td><td style="text-align:right">'+badge+'</td></tr>';
+  }).join('');
+  document.getElementById('tbl').innerHTML=html;
+  var n=document.getElementById('scnNote');
+  if(SC==='A')n.innerHTML=OPT1?'<b>Opción 1 aplicada.</b> Nicolás te cubre 3 sábados y los viernes; conservas tu ritmo y tus puentes.':'<b>Calendario actual.</b> Chocan 4 viernes + 3 sábados (azul = descanso de Nicolás). Libre solo el sáb 21 nov.';
+  else if(!NOV)n.innerHTML='<b>Findes intercambiados.</b> Se liberan los 3 sábados de ago/sep/oct, pero el <b>sáb 21 nov</b> pasa a turno y el puente del 16 nov queda tuyo (★ rosado).';
+  else n.innerHTML='<b>Intercambio + cambio justo de nov.</b> Le cedes a Nicolás el puente del 14–16 nov y te quedas libre el 21: ahora los <b>4 sábados</b> están libres. Solo restan los 4 viernes por cubrir.';
+}
+
+function setSC(sc){SC=sc;document.getElementById('btnA').setAttribute('aria-pressed',sc==='A');document.getElementById('btnB').setAttribute('aria-pressed',sc==='B');
+  var ow=document.getElementById('optWrap'),nw=document.getElementById('novWrap');
+  if(sc==='B'){ow.classList.add('dim');document.getElementById('opt1').checked=false;OPT1=false;nw.classList.remove('dim');}
+  else{nw.classList.add('dim');document.getElementById('novsw').checked=false;NOV=false;ow.classList.remove('dim');}
+  renderAll();
+}
+function renderAll(){renderChips();renderCals();renderTable();}
+document.getElementById('btnA').onclick=function(){setSC('A');};
+document.getElementById('btnB').onclick=function(){setSC('B');};
+document.getElementById('opt1').onchange=function(e){OPT1=e.target.checked;renderAll();};
+document.getElementById('novsw').onchange=function(e){NOV=e.target.checked;renderAll();};
+
+var tip=document.getElementById('tip'),tipKey=null;
+function showTip(cell){
+  var key=cell.getAttribute('data-k');if(!key)return;var dd=TIPDATA[key];if(!dd)return;tipKey=key;
+  tip.innerHTML='<div class="th">'+dd.h+'</div><div class="ts">'+dd.s.replace(/\n/g,'<br>')+'</div>'+(dd.v?'<div class="tv '+(dd.vok?'ok':'cl')+'">'+dd.v+'</div>':'');
+  tip.classList.add('on');
+  var r=cell.getBoundingClientRect(),tw=tip.offsetWidth,th=tip.offsetHeight;
+  var x=r.left+r.width/2-tw/2;x=Math.max(8,Math.min(x,window.innerWidth-tw-8));
+  var y=r.top-th-8;if(y<8)y=r.bottom+8;
+  tip.style.left=x+'px';tip.style.top=y+'px';
+}
+function hideTip(){tip.classList.remove('on');tipKey=null;}
+var cals=document.getElementById('cals');
+cals.addEventListener('mouseover',function(e){var c=e.target.closest('.cell.has');if(c)showTip(c);});
+cals.addEventListener('mouseout',function(e){var c=e.target.closest('.cell.has');if(c)hideTip();});
+cals.addEventListener('click',function(e){var c=e.target.closest('.cell.has');if(!c){hideTip();return;}var k=c.getAttribute('data-k');if(k===tipKey)hideTip();else showTip(c);});
+document.addEventListener('click',function(e){if(!e.target.closest('.cell.has'))hideTip();});
+window.addEventListener('scroll',hideTip,true);
+
+var MSG='Hola Nicolás, ¿cómo vas? 👋 Ya salieron las fechas de mis prácticas del máster y se me cruzan con varios turnos (son viernes + sábado, y la sede me queda a más de 1 hora). Te listo lo que necesitaría:\n\nSÁBADOS (turno completo, no puedo ir):\n• Sáb 22 ago\n• Sáb 19 sep\n• Sáb 3 oct\n(El sáb 21 nov ya es mi descanso, ese no hay lío.)\n\nVIERNES (trabajo en la mañana, pero con el viaje debo salir antes):\n• Vie 21 ago, 18 sep y 20 nov → práctica en la tarde, salgo ~11:00\n• Vie 2 oct → práctica en la mañana, necesito el turno libre\n\n¿Me ayudas cubriendo esos turnos? Yo te lo repongo como mejor te sirva: cubriéndote tardes en mis semanas de día libre (lun/mar/mié según el mes) o un sábado de algún finde mío de descanso que no sea puente. Así ninguno pierde sus puentes. ¿Cuadramos? 🙌';
+document.getElementById('msgBox').textContent=MSG;
+document.getElementById('copyBtn').onclick=async function(){var b=this;try{await navigator.clipboard.writeText(MSG);}catch(e){var ta=document.createElement('textarea');ta.value=MSG;document.body.appendChild(ta);ta.select();try{document.execCommand('copy');}catch(_){}document.body.removeChild(ta);}b.textContent='¡Copiado!';b.classList.add('done');setTimeout(function(){b.textContent='Copiar mensaje';b.classList.remove('done');},1800);};
+
+renderAll();
+</script>
+</body>
+</html>
